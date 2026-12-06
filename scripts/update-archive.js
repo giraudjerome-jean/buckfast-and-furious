@@ -224,8 +224,34 @@ function isRelevant(item) {
   return true;
 }
 
-function merge(archive, items) {
-  const additions = (items || []).filter(item => item && item.link && isRelevant(item));
+// Stories removed by hand (duplicates, off-topic) are listed in
+// data/removed.json so the feeds can't bring them back.
+function loadRemoved(file = require("path").join(__dirname, "..", "data", "removed.json")) {
+  try {
+    return JSON.parse(fs.readFileSync(file, "utf8"));
+  } catch {
+    return [];
+  }
+}
+
+function isRemoved(item, removed) {
+  const url = sourceUrl(item.link);
+  const key = headlineKey(item.title);
+  return removed.some(entry => entry.url === url || (key && entry.key === key));
+}
+
+function sourceUrl(link) {
+  try {
+    const url = new URL(link);
+    const target = /(^|\.)google\.[a-z.]+$/.test(url.hostname) && url.pathname === "/url" && url.searchParams.get("url");
+    return target || link;
+  } catch {
+    return link;
+  }
+}
+
+function merge(archive, items, removed = loadRemoved()) {
+  const additions = (items || []).filter(item => item && item.link && isRelevant(item) && !isRemoved(item, removed));
   return deduplicate([...additions, ...(archive || [])]);
 }
 
@@ -241,4 +267,4 @@ function run(feedPath = "feed.json", archivePath = "archive.json") {
 
 if (require.main === module) run(process.argv[2], process.argv[3]);
 
-module.exports = { deduplicate, looksLikeRecipe, headlineKey, isNearDuplicateHeadline, isRelevant, isRoutineAbbeyStory, merge, splitPublisherTitle };
+module.exports = { isRemoved, loadRemoved, deduplicate, looksLikeRecipe, headlineKey, isNearDuplicateHeadline, isRelevant, isRoutineAbbeyStory, merge, splitPublisherTitle };

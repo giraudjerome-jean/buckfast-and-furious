@@ -1443,10 +1443,19 @@
       const merged = [...archive];
       const knownLinks = new Set(merged.map(item => item && item.link).filter(Boolean));
 
+      // Stories removed by hand must not come back through the live feeds.
+      let removed = [];
+      try { removed = await (await fetch("data/removed.json")).json(); } catch {}
+      if (!Array.isArray(removed)) removed = [];
+      const removedUrls = new Set(removed.map(entry => String(entry.url || "").toLowerCase()));
+      const removedKeys = new Set(removed.map(entry => entry.key).filter(Boolean));
+
       results.forEach(result => {
         if (result.status !== "fulfilled") return;
         result.value.forEach(item => {
           if (!item || !item.link || knownLinks.has(item.link)) return;
+          if (removedUrls.has(getSourceUrl(item.link).toLowerCase())) return;
+          if (removedKeys.has(headlineKey(item.title))) return;
           knownLinks.add(item.link);
           merged.push(item);
         });

@@ -155,7 +155,8 @@
     "https://news.google.com/rss/articles/CBMixwFBVV95cUxNd3hfUk1waEw4MDhtVTItM2hBTEZtZzJxU2tVMkMzbjE1MUJkYVJKWUVKQlhzWXpTZEZIaUh2RmtkQk9QdWVZNC0wSldWaDdOY0c2OXlOY21iZ3MtZXpTc3Jka2I2VTZMbzJsOWlsU09pZUVWaUVkY1VsWDJmS3czbkJ6M2UxZmxiQXgzZFFDY1RFeW9xT01PTVR0VDNTYjJHUTJraUx5c0tWczRvcVMweWFJc25pelpaMjd5NjRaUXNOUGNRd0E4?oc=5",
     "https://news.google.com/rss/articles/CBMiiAFBVV95cUxPMTdBVFRDUEhkbnhENGc2MllnRXoxUERXRmkwUDF2UTZ3T0VKZ1BUa1JjRXpIZVpFS25BYWpiUkNLZ2QwM1JrV2xGRWhJVEdMRjhkOXp5Y2hLaXdtLTg4amlDVXpESWFrVXhPRmxPclpDVXlsdWp1TXY4Mi1iMzA0QXNHV1NjWGVs?oc=5",
     "https://www.dunfermlinepress.com/news/26791003.woman-battered-ex-buckfast-bottle/",
-    "https://www.ayradvertiser.com/news/26783116.ayr-man-jailed-seriously-violent-buckfast-bottle-attack/"
+    "https://www.ayradvertiser.com/news/26783116.ayr-man-jailed-seriously-violent-buckfast-bottle-attack/",
+    "https://buckfastandfurious.com/incidents/2026-12-04-woman-battered-ex-with-buckfast-bottle-after-claiming-he-kicked-her/"
   ],
   "posts": [
     {
@@ -225,7 +226,17 @@
       "theme": "orange",
       "at": "2026-12-05T21:46:43.132Z",
       "story_id": "17920375005497823"
+    },
+    {
+      "key": "https://buckfastandfurious.com/incidents/2026-12-04-woman-battered-ex-with-buckfast-bottle-after-claiming-he-kicked-her/",
+      "headline": "Woman battered ex with Buckfast bottle after claiming he kicked her teeth out",
+      "media_id": "18000073527068620",
+      "permalink": "https://www.instagram.com/reel/DgnynRgozb1/",
+      "music": "mii-channel-music.mp3",
+      "theme": "black",
+      "at": "2026-12-06T21:12:32.134Z",
+      "story_id": "18026939354720110"
     }
   ],
-  "lastTrack": "nice-shot-wii-sports.mp3"
+  "lastTrack": "mii-channel-music.mp3"
 }

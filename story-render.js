@@ -388,6 +388,70 @@
     ctx.restore();
   }
 
+  // Grid cover (Reel thumbnail). Instagram's profile grid shows the middle
+  // 3:4 of a 9:16 cover (y 240 to 1680), so everything sits in that zone:
+  // one big headline at a constant size, the town as a kicker, the brand
+  // small at the bottom. No URL box: the grid must read like a magazine.
+  function drawGridCover(ctx, data) {
+    const W = 1080, H = 1920, PAD = 84;
+    const theme = data.theme === "black" ? { bg: COLORS.ink, ink: COLORS.bg } : { bg: COLORS.bg, ink: COLORS.ink };
+    const zoneTop = 240 + 96, zoneBottom = 1680 - 96;
+    ctx.save();
+    ctx.textBaseline = "alphabetic";
+    ctx.textAlign = "left";
+    ctx.fillStyle = theme.bg;
+    ctx.fillRect(0, 0, W, H);
+    ctx.fillStyle = theme.ink;
+
+    // Kicker: town (or category) in caps, with a rule
+    const kicker = String(data.kicker || data.category || "Buckfast").toUpperCase();
+    setFont(ctx, 700, 34, 0.08);
+    ctx.fillText(kicker, PAD, zoneTop + 30);
+    ctx.fillRect(PAD, zoneTop + 58, W - PAD * 2, 5);
+
+    // Headline: same size range on every cover so the grid looks consistent
+    const boxTop = zoneTop + 130, boxBottom = zoneBottom - 150;
+    const fit = fitHeadline(ctx, smartTypography(data.headline), { w: W - PAD * 2, h: boxBottom - boxTop }, {
+      weight: 700, tracking: -0.035, leading: 1.0, minSize: 92, maxSize: 132
+    });
+    const size = fit.size, lh = size * 1.0;
+    const blockH = (fit.lines.length - 1) * lh + size * 0.78;
+    let base = boxTop + Math.max(0, (boxBottom - boxTop - blockH) * 0.45) + size * 0.78;
+    setFont(ctx, 700, size, -0.035);
+    const space = ctx.measureText(" ").width;
+    let highlighted = false;
+    fit.lines.forEach(line => {
+      let x = PAD;
+      line.split(" ").forEach(word => {
+        const w = ctx.measureText(word).width;
+        if (!highlighted && /buckfast/i.test(word)) {
+          highlighted = true;
+          const padX = size * 0.07;
+          ctx.fillRect(x - padX, base - size * 0.77, w + padX * 2, size * 0.95);
+          ctx.fillStyle = theme.bg;
+          ctx.fillText(word, x, base);
+          ctx.fillStyle = theme.ink;
+        } else {
+          ctx.fillText(word, x, base);
+        }
+        x += w + space;
+      });
+      base += lh;
+    });
+
+    // Footer line: brand left, source right
+    ctx.fillRect(PAD, zoneBottom - 62, W - PAD * 2, 5);
+    setFont(ctx, 900, 34, 0.02);
+    ctx.fillText("BUCKFAST & FURIOUS", PAD, zoneBottom);
+    if (data.source) {
+      setFont(ctx, 700, 26, 0.06);
+      ctx.textAlign = "right";
+      ctx.fillText(smartTypography(String(data.source)).toUpperCase(), W - PAD, zoneBottom);
+      ctx.textAlign = "left";
+    }
+    ctx.restore();
+  }
+
   function drawMotion(ctx, L, t) {
     const { f } = L;
     const T = motionTimes(L);
@@ -540,5 +604,9 @@
     return L;
   }
 
-  global.BFStory = { FORMATS, loadFonts, smartTypography, layout, draw, timeline, drawMotion, motionTimes, renderStill };
+  global.BFStory = {
+    FORMATS, COLORS, loadFonts, smartTypography, layout, draw, timeline, drawMotion, drawGridCover, motionTimes, renderStill,
+    // Text helpers shared with other visuals (carousels).
+    text: { setFont, tokenize, breakLines, fitHeadline }
+  };
 })(window);

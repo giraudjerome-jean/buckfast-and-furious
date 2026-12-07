@@ -301,7 +301,21 @@ async function renderReel(page, story, basename, track, theme) {
   ], stdin => { for (const buffer of frames) stdin.write(buffer); stdin.end(); });
   await run("ffmpeg", ["-v", "error", "-y", "-i", cover.replace(/\.jpg$/, ".png"), "-q:v", "2", cover]);
   fs.rmSync(cover.replace(/\.jpg$/, ".png"));
-  return { video, cover };
+
+  // Grid cover: a still designed for the profile grid (see drawGridCover).
+  const gridCover = path.join(OUT_DIR, `${basename}-grid.jpg`);
+  const clean = value => String(value || "").replace(/<[^>]+>/g, "").replace(/\s+/g, " ").trim();
+  const place = findPlace(clean(story.headline), clean(story.description));
+  const png = await page.evaluate(data => {
+    const canvas = document.createElement("canvas");
+    canvas.width = 1080; canvas.height = 1920;
+    BFStory.drawGridCover(canvas.getContext("2d"), data);
+    return canvas.toDataURL("image/png").split(",")[1];
+  }, { headline: story.headline, source: story.source, kicker: place ? place.name : story.category, category: story.category, theme });
+  fs.writeFileSync(gridCover.replace(/\.jpg$/, ".png"), Buffer.from(png, "base64"));
+  await run("ffmpeg", ["-v", "error", "-y", "-i", gridCover.replace(/\.jpg$/, ".png"), "-q:v", "2", gridCover]);
+  fs.rmSync(gridCover.replace(/\.jpg$/, ".png"));
+  return { video, cover, gridCover };
 }
 
 // ---------------------------------------------------------------- Instagram Graph API
@@ -386,13 +400,37 @@ async function pickMusic(rotation) {
   }
 }
 
-async function createReelContainer(story, music) {
+// Instagram needs the cover at a public address: it is committed to the
+// repository's "covers" branch and read from raw.githubusercontent.com.
+// Without a GitHub token (local runs) the cover is a frame of the video.
+async function hostCover(file) {
+  const token = process.env.GITHUB_TOKEN, repo = process.env.GITHUB_REPOSITORY;
+  if (!token || !repo || !file || !fs.existsSync(file)) return null;
+  const api = `https://api.github.com/repos/${repo}`;
+  const headers = { authorization: `Bearer ${token}`, accept: "application/vnd.github+json", "content-type": "application/json" };
+  const branch = "covers";
+  const exists = await fetch(`${api}/git/ref/heads/${branch}`, { headers });
+  if (exists.status === 404) {
+    const main = await (await fetch(`${api}/git/ref/heads/main`, { headers })).json();
+    await fetch(`${api}/git/refs`, { method: "POST", headers, body: JSON.stringify({ ref: `refs/heads/${branch}`, sha: main.object.sha }) });
+  }
+  const name = `covers/${path.basename(file)}`;
+  const res = await fetch(`${api}/contents/${name}`, {
+    method: "PUT", headers,
+    body: JSON.stringify({ message: `Cover ${path.basename(file)}`, branch, content: fs.readFileSync(file).toString("base64") })
+  });
+  if (!res.ok) throw new Error(`cover upload ${res.status}: ${(await res.text()).slice(0, 200)}`);
+  const { commit } = await res.json();
+  return `https://raw.githubusercontent.com/${repo}/${commit.sha}/${name}`;
+}
+
+async function createReelContainer(story, music, coverUrl) {
   const params = {
     media_type: "REELS",
     upload_type: "resumable",
     caption: caption(story),
     share_to_feed: "true",
-    thumb_offset: String(COVER_AT * 1000)
+    ...(coverUrl ? { cover_url: coverUrl } : { thumb_offset: String(COVER_AT * 1000) })
   };
   if (music) {
     try {
@@ -428,8 +466,15 @@ async function waitForContainer(id) {
   throw new Error("Instagram is still processing the video after 5 minutes");
 }
 
-async function publishReel(story, video, music) {
-  const container = await createReelContainer(story, music);
+async function publishReel(story, video, music, gridCover) {
+  let coverUrl = null;
+  try {
+    coverUrl = await hostCover(gridCover);
+    if (coverUrl) console.log(`Cover: ${coverUrl}`);
+  } catch (error) {
+    console.warn(`Grid cover not hosted, using a video frame: ${error.message}`);
+  }
+  const container = await createReelContainer(story, music, coverUrl);
   await uploadVideo(container, video);
   await waitForContainer(container.id);
   const media = await graph("POST", `/${IG_USER_ID}/media_publish`, { creation_id: container.id });
@@ -532,7 +577,7 @@ async function main() {
       }
       const music = track ? null : await pickMusic(state.posts.length);
       if (music) console.log(`Music: ${music.title || music.id}${music.artist ? ` — ${music.artist}` : ""}`);
-      const result = await publishReel(story, media.video, music);
+      const result = await publishReel(story, media.video, music, media.gridCover);
       const post = { key: story.key, headline: story.headline, media_id: result.id, permalink: result.permalink, music: track || (music ? music.id : null), theme, at: new Date().toISOString() };
       state.posts.push(post);
       if (track) state.lastTrack = track;

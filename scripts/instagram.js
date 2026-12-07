@@ -492,6 +492,23 @@ async function publishStory(video) {
   return media.id;
 }
 
+async function nextTheme(state) {
+  const opposite = theme => (theme === "black" ? "orange" : "black");
+  if (TOKEN && MODE !== "dry-run") {
+    try {
+      const { data = [] } = await graph("GET", `/${IG_USER_ID}/media`, { fields: "id", limit: "25" });
+      for (const { id } of data) {
+        const post = state.posts.find(p => p.media_id === id);
+        if (post && post.theme) return opposite(post.theme);
+      }
+    } catch (error) {
+      console.warn(`Could not read the profile, alternating from the last post: ${error.message}`);
+    }
+  }
+  const last = state.posts[state.posts.length - 1];
+  return last && last.theme ? opposite(last.theme) : "orange";
+}
+
 // ---------------------------------------------------------------- main
 
 function slug(value) {
@@ -567,8 +584,9 @@ async function main() {
     for (const story of queue) {
       const basename = `${new Date(story.pubDate).toISOString().slice(0, 10)}-${slug(story.headline)}`;
       const track = pickTrack(state.lastTrack);
-      // Colours alternate from one post to the next: orange, then black.
-      const theme = state.posts.length % 2 === 0 ? "orange" : "black";
+      // Colours alternate from one post to the next: the opposite of the
+      // newest Reel still on the profile (posts deleted by hand don't count).
+      const theme = await nextTheme(state);
       const media = await renderReel(page, story, basename, track, theme);
       console.log(`Rendered ${path.relative(ROOT, media.video)} — “${story.headline}”${track ? ` — music: ${track}` : ""}`);
       if (MODE === "dry-run") {

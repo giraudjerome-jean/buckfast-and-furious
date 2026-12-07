@@ -620,4 +620,4 @@ if (require.main === module && process.argv.includes("--pending")) {
 }
 
 module.exports = {
-  sameStory, alreadyCovered, caption, describeToken, isEligible, planAutoRun, storyKey };
+  sameStory, alreadyCovered, renderReel, openSite, serveSite, caption, describeToken, isEligible, planAutoRun, storyKey };

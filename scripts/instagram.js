@@ -106,10 +106,29 @@ function isEligible(story) {
   const headline = String(story.headline || "").trim();
   if (story.sourcePriority === 0) return false; // Reddit, Facebook, X, Instagram
   if (headline.length < 25 || headline.length > 170) return false;
-  if (/(\.\.\.|…)\s*$/.test(headline)) return false; // truncated by the feed
+  if (/(\.\.\.|…)/.test(headline)) return false; // truncated by the feed
+  if (/(^|\.)(?:podcasts\.apple\.com|open\.spotify\.com|podbean\.com|youtube\.com|tiktok\.com)\b/i.test(String(story.key || story.link || ""))) return false;
   if (/\bpage \d+\b/i.test(headline) || /https?:\/\//i.test(headline)) return false;
   if (/\b(?:weather|forecast|hourly|postcode|hotels?|things to do|directions)\b/i.test(headline)) return false; // the village, not the drink
   return true;
+}
+
+// The same court case often comes back from another paper or a few days
+// later (charged, then jailed). Never post it twice: compare the
+// meaningful words with everything posted in the last 60 days.
+const STOP = new Set("with after before from over into that this their about have been were they them while when where which buckfast bottle bottles tonic wine court told says said news".split(" "));
+function topicWords(text) {
+  return new Set(String(text || "").toLowerCase().normalize("NFKD").replace(/[\u0300-\u036f]/g, "")
+    .replace(/[^a-z0-9 ]+/g, " ").split(/\s+/).filter(w => w.length > 3 && !STOP.has(w)));
+}
+function sameStory(a, b) {
+  const left = topicWords(a), right = topicWords(b);
+  if (!left.size || !right.size) return false;
+  const shared = [...left].filter(w => right.has(w)).length;
+  return shared >= 2 && shared / Math.min(left.size, right.size) >= 0.6;
+}
+function alreadyCovered(story, posts, now = Date.now()) {
+  return posts.some(post => now - new Date(post.at).getTime() < 60 * 24 * 3600e3 && sameStory(post.headline, story.headline));
 }
 
 function isRecent(story, now = Date.now()) {
@@ -126,7 +145,13 @@ function planAutoRun(stories, state, archive = [], now = Date.now()) {
   const seen = new Set(state.seen);
   const posted = new Set(state.posts.map(post => post.key));
   const fresh = stories.filter(story => !seen.has(story.key));
-  const candidates = fresh.filter(story => isEligible(story) && isRecent(story, now) && !posted.has(story.key));
+  const candidates = [];
+  for (const story of fresh) {
+    if (!isEligible(story) || !isRecent(story, now) || posted.has(story.key)) continue;
+    if (alreadyCovered(story, state.posts, now)) continue;
+    if (candidates.some(other => sameStory(other.headline, story.headline))) continue;
+    candidates.push(story);
+  }
   const postedToday = state.posts.filter(post => now - new Date(post.at).getTime() < 24 * 3600e3).length;
   const room = Math.max(0, Math.min(MAX_PER_RUN, MAX_PER_DAY - postedToday));
   const queue = candidates.slice(0, room);
@@ -549,4 +574,5 @@ if (require.main === module && process.argv.includes("--pending")) {
   });
 }
 
-module.exports = { caption, describeToken, isEligible, planAutoRun, storyKey };
+module.exports = {
+  sameStory, alreadyCovered, caption, describeToken, isEligible, planAutoRun, storyKey };

@@ -45,7 +45,7 @@ test("tags the town of the story in the caption", () => {
 test("keeps extra new stories pending instead of dropping them", () => {
   const now = Date.parse("2026-11-19T12:00:00Z");
   const story = (key, hoursAgo) => ({
-    key, headline: `Buckfast bottle attacker jailed after court hearing ${key}`, sourcePriority: 1,
+    key, headline: { a: "Dundee shopkeeper robbed with Buckfast bottle", b: "Paisley pensioner attacked on bus by drunk teenager", old: "Falkirk Buckfast thief caught on camera" }[key], sourcePriority: 1,
     pubDate: new Date(now - hoursAgo * 3600e3).toISOString()
   });
   const stories = [story("a", 1), story("b", 2), story("old", 24 * 30)];
@@ -92,4 +92,11 @@ test("fails the token check when no token is configured", () => {
   const run = spawnSync(process.execPath, [require.resolve("../scripts/instagram.js"), "--check-token"], { encoding: "utf8", env });
   assert.equal(run.status, 1);
   assert.match(run.stdout, /No Instagram token/);
+});
+
+test("never posts the same case twice", () => {
+  const { sameStory, isEligible } = require("../scripts/instagram.js");
+  assert.ok(sameStory("Woman battered ex with Buckfast bottle", "Woman battered ex with Buckfast bottle after claiming he kicked her teeth out"));
+  assert.ok(!sameStory("Angus woman jailed for Buckfast bottle petrol bomb attack", "Ayr man jailed for 'seriously violent' Buckfast bottle attack"));
+  assert.ok(!isEligible({ headline: "Sean Ahern Jailed for Buckfast... - Glasgow News Today", key: "https://podcasts.apple.com/us/podcast/x" }));
 });

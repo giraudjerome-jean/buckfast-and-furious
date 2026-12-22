@@ -912,7 +912,7 @@
       // the page also pulls the live feeds, which skip the archive filter.
       let sourceHost = "";
       try { sourceHost = new URL(getSourceUrl(entry.link || "")).hostname.replace(/^www\./, ""); } catch {}
-      if (/(^|\.)(?:facebook\.com|x\.com|twitter\.com|instagram\.com|tiktok\.com|youtube\.com|reddit\.com|pressreader\.com|folksy\.com|etsy\.com|ebay\.[a-z.]+|amazon\.[a-z.]+|ubuy\.[a-z.]+|snappyshopper\.co\.uk|beerstore\.com\.au|newtimebahrain\.com|gta5-mods\.com|nexusmods\.com)$/.test(sourceHost)) return true;
+      if (/(^|\.)(?:buckfastandfurious\.com|facebook\.com|x\.com|twitter\.com|instagram\.com|tiktok\.com|youtube\.com|reddit\.com|pressreader\.com|folksy\.com|etsy\.com|ebay\.[a-z.]+|amazon\.[a-z.]+|ubuy\.[a-z.]+|snappyshopper\.co\.uk|beerstore\.com\.au|newtimebahrain\.com|gta5-mods\.com|nexusmods\.com)$/.test(sourceHost)) return true;
       if (/\b(?:weather|forecast|widdecombe|realtors?|operation buckfast|latest news|search \/ x|cocktail of the week)\b|\bpage \d+\s*$/.test(title)) return true;
       const beeContext =
         /\b(adami|bees?|beekeeper|beekeeping|apiary|apiarist|honeybees?|queen bee|apis mellifera)\b/.test(title);
@@ -1181,7 +1181,7 @@
 
     function splitPublisherTitle(value) {
       const title = cleanText(value || "");
-      const separators = [" - ", " – ", " — "];
+      const separators = [" - ", " – ", " — ", " | "];
       let cut = -1;
 
       separators.forEach(separator => {

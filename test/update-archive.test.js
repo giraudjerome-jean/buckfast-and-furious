@@ -175,3 +175,21 @@ test("drops social posts and shops behind Google Alerts redirects", () => {
   assert.ok(!isRelevant({ title: "Buckfast bottle attack in Ayr", link: via("https://www.pressreader.com/uk/x") }));
   assert.ok(isRelevant({ title: "Buckfast bottle attack in Ayr", link: via("https://www.ayradvertiser.com/news/1/") }));
 });
+
+test("treats 'Headline | Publisher' and 'Headline - Publisher' as the same story", () => {
+  const story = (publisher, pubDate, link) => ({
+    title: `Buckfast man challenged Job Centre staff to fight ${publisher}`, pubDate, link,
+    description: "Greechan was seen carrying a Buckfast bottle and drinking"
+  });
+  const result = merge([story("- Dunfermline Press", "2026-12-21 10:00:00", "https://a.example/1")],
+    [story("| Central Fife Times", "2026-12-22 05:00:00", "https://b.example/2")], []);
+  assert.equal(result.length, 1);
+});
+
+test("never indexes the site's own pages", () => {
+  assert.equal(isRelevant({
+    title: "Firebomber tried to burn down pub with Buckfast bottle",
+    link: "https://www.google.com/url?rct=j&url=https://buckfastandfurious.com/incidents/x/&ct=ga",
+    description: ""
+  }), false);
+});

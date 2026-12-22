@@ -44,3 +44,22 @@ test("mirrors the contextual Buckfast Abbey filter in the front end", () => {
   assert.match(filterSource, /titleLooksLikeRoutineAbbeyNews/);
   assert.match(filterSource, /titleAbbeyKeepContext/);
 });
+
+test("a hidden copy of a story never removes the visible one", () => {
+  const { JSDOM } = require("jsdom");
+  const { window } = new JSDOM(html, {
+    runScripts: "dangerously", url: "https://buckfastandfurious.com/",
+    beforeParse(w) { w.fetch = () => new Promise(() => {}); }
+  });
+  const alert = url => `https://www.google.com/url?rct=j&sa=t&url=${url}&ct=ga`;
+  window.testEntries = [
+    { title: "Firebomber tried to burn down pub with Buckfast bottle", pubDate: "2026-12-19 05:30:18",
+      link: alert("https://buckfastandfurious.com/incidents/x/"), description: "" },
+    { title: "Firebomber tried to burn down pub with Buckfast bottle - Dunfermline Press", pubDate: "2026-12-18 17:06:27",
+      link: alert("https://www.dunfermlinepress.com/news/1/"), description: "" }
+  ];
+  const links = window.eval("prepareEntries(testEntries); allEntries.map(e => e.link).join()");
+  assert.match(links, /dunfermlinepress/);
+  assert.doesNotMatch(links, /buckfastandfurious/);
+  window.close();
+});

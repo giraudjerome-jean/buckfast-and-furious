@@ -1387,7 +1387,8 @@
 
       archive.forEach(entry => {
         const key = headlineKey(entry && entry.title);
-        if (!key) return;
+        // A hidden entry must never win over the visible copy of a story.
+        if (!key || shouldHideEntry(entry)) return;
 
         const current = bestEntryByHeadline.get(key);
         if (!current || sourcePriority(entry) > sourcePriority(current)) {

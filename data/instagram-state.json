@@ -167,7 +167,8 @@
     "https://news.google.com/rss/articles/CBMimgFBVV95cUxQMlYzNXVGaXdMRnVDOGxmeGxlckFBZVVjS1E4ZEJfcnFaQms0UGRrSERDd0wtYUxXamhxZ2haXzJ0eEU4LUlYUGNaVDJwOHBqaUY4dkMzTFRfVFZRRjBySENBOXQtbXZXLTFEeldTUVEtZ1lPSnNwZXBBT2pDWm9FQ2lVUUUxaXY1R0taNWphR1k3NGlob3lmOVBR?oc=5",
     "https://www.centralfifetimes.com/news/26837223.buckfast-man-challenged-job-centre-staff-fight/",
     "https://uk.news.yahoo.com/inde-navarrette-swigs-buckfast-obsession-123946969.html",
-    "https://www.dailyrecord.co.uk/news/scottish-news/inde-navarrette-swigs-buckfast-obsession-38013986"
+    "https://www.dailyrecord.co.uk/news/scottish-news/inde-navarrette-swigs-buckfast-obsession-38013986",
+    "https://www.glasgowtimes.co.uk/news/26854833.glasgow-buckfast-mega-fans-sought-new-documentary/"
   ],
   "posts": [
     {
@@ -307,7 +308,17 @@
       "theme": "orange",
       "at": "2026-12-27T01:17:05.800Z",
       "story_id": "18125972825060258"
+    },
+    {
+      "key": "https://www.glasgowtimes.co.uk/news/26854833.glasgow-buckfast-mega-fans-sought-new-documentary/",
+      "headline": "Glasgow Buckfast mega fans sought for new documentary",
+      "media_id": "18226836010346568",
+      "permalink": "https://www.instagram.com/reel/DhmInC4ijcf/",
+      "music": "super-smash-bros-brawl-theme.mp3",
+      "theme": "black",
+      "at": "2026-12-31T02:17:40.520Z",
+      "story_id": "18144338890712203"
     }
   ],
-  "lastTrack": "yehheeyy-kids-wii.mp3"
+  "lastTrack": "super-smash-bros-brawl-theme.mp3"
 }
